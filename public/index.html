@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bol Khata — Voice Credit Ledger</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Optional Reply Language Setting -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">📒</span>
+        <div>
+          <h1>Bol Khata</h1>
+          <p class="tagline">Speak in any Indian language</p>
+        </div>
+      </div>
+
+      <div class="reply-lang-wrap">
+        <label for="replyLangSelect" class="reply-lang-label">Reply:</label>
+        <select id="replyLangSelect" class="reply-lang-select" aria-label="Reply language">
+          <option value="auto" selected>Auto (detected)</option>
+          <option value="en">English</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+          <option value="mr">मराठी (Marathi)</option>
+          <option value="gu">ગુજરાતી (Gujarati)</option>
+          <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Non-Chrome / Fallback banner -->
+    <div id="browserBanner" class="notice-banner hidden" role="status">
+      Voice works best in Chrome. You can still type below anytime.
+    </div>
+
+    <!-- One-time How to Use Card -->
+    <section id="howToUseCard" class="howto-card hidden" aria-label="How to use Bol Khata">
+      <div class="howto-header">
+        <strong>How to use Bol Khata</strong>
+        <button type="button" id="dismissHowToBtn" class="howto-close" aria-label="Dismiss guide">Got it</button>
+      </div>
+      <ol class="howto-list">
+        <li>Tap the mic and speak in <strong>any Indian language</strong> (Hindi, Tamil, Telugu, Bengali, English, or mixed).</li>
+        <li>Say the <strong>customer name</strong>, <strong>amount</strong>, and items. Stops automatically after silence.</li>
+        <li>Review the confirm card and tap <strong>Yes, save</strong> or say <strong>Yes / Haan / Aama</strong>.</li>
+      </ol>
+    </section>
+
+    <main>
+      <!-- Voice Stage -->
+      <section class="voice-stage" aria-label="Voice assistant">
+        <div class="state-pill-row">
+          <span id="voiceStateBadge" class="state-badge state-ready">Ready</span>
+          <span id="llmStatus" class="llm-status">Smart voice: checking...</span>
+        </div>
+
+        <div class="mic-wrapper">
+          <button
+            type="button"
+            id="micBtn"
+            class="mic-btn"
+            aria-label="Tap to speak"
+            aria-pressed="false"
+          >
+            <span class="mic-pulse" aria-hidden="true"></span>
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" y1="19" x2="12" y2="22" />
+              <line x1="8" y1="22" x2="16" y2="22" />
+            </svg>
+            <span class="mic-label" id="micLabel">Tap to speak</span>
+          </button>
+        </div>
+
+        <!-- Live Volume Meter -->
+        <div id="volumeMeterWrap" class="volume-meter-wrap hidden" aria-hidden="true">
+          <div id="volumeMeterBar" class="volume-meter-bar"></div>
+        </div>
+
+        <!-- Dialogue Card: Heard, I Understood, Reply, Confirm Card -->
+        <div class="dialogue-card" id="dialogueCard">
+          <div class="transcript-row">
+            <span class="pill-tag">Heard</span>
+            <p id="transcriptText" class="transcript-text muted">
+              Tap the mic and speak in any Indian language, or type below.
+            </p>
+          </div>
+
+          <div class="understood-row hidden" id="understoodRow">
+            <span class="pill-tag understood-tag">I understood</span>
+            <p id="understoodText" class="understood-text"></p>
+          </div>
+
+          <div class="reply-row" id="replyRow">
+            <span class="pill-tag reply-tag">Bol Khata</span>
+            <div class="reply-body">
+              <p id="replyText" class="reply-text">
+                Tap the mic button and speak naturally. Nothing is saved until you confirm.
+              </p>
+              <p id="voiceNote" class="voice-note hidden"></p>
+            </div>
+          </div>
+
+          <!-- Large Editable Confirmation Card -->
+          <div id="confirmCard" class="confirm-card hidden" role="region" aria-label="Confirm entry">
+            <div class="confirm-fields">
+              <div class="confirm-field">
+                <span class="confirm-field-label">Customer</span>
+                <button type="button" id="editConfirmNameBtn" class="editable-chip" title="Tap to edit name">
+                  <span id="confirmNameDisplay">Ramesh</span> <span class="edit-pencil">✎</span>
+                </button>
+                <div id="inlineNameEditor" class="inline-editor hidden">
+                  <input type="text" id="inlineNameInput" class="inline-input" aria-label="Edit customer name" />
+                  <button type="button" id="saveInlineNameBtn" class="mini-save-btn">OK</button>
+                </div>
+              </div>
+
+              <div class="confirm-field">
+                <span class="confirm-field-label">Amount</span>
+                <button type="button" id="editConfirmAmountBtn" class="editable-chip amount-chip" title="Tap to edit amount">
+                  <span id="confirmAmountDisplay">₹250</span> <span class="edit-pencil">✎</span>
+                </button>
+              </div>
+
+              <div class="confirm-field hidden" id="confirmItemsWrap">
+                <span class="confirm-field-label">Items</span>
+                <span id="confirmItemsDisplay" class="confirm-items-val"></span>
+              </div>
+            </div>
+
+            <!-- On-screen Number Pad -->
+            <div id="numPad" class="numpad hidden" aria-label="Amount number pad">
+              <div class="numpad-screen" id="numPadScreen">0</div>
+              <div class="numpad-grid">
+                <button type="button" class="pad-key" data-key="1">1</button>
+                <button type="button" class="pad-key" data-key="2">2</button>
+                <button type="button" class="pad-key" data-key="3">3</button>
+                <button type="button" class="pad-key" data-key="4">4</button>
+                <button type="button" class="pad-key" data-key="5">5</button>
+                <button type="button" class="pad-key" data-key="6">6</button>
+                <button type="button" class="pad-key" data-key="7">7</button>
+                <button type="button" class="pad-key" data-key="8">8</button>
+                <button type="button" class="pad-key" data-key="9">9</button>
+                <button type="button" class="pad-key pad-clear" data-key="clear">C</button>
+                <button type="button" class="pad-key" data-key="0">0</button>
+                <button type="button" class="pad-key pad-back" data-key="back">⌫</button>
+              </div>
+              <button type="button" id="numPadDoneBtn" class="pad-done-btn">Done</button>
+            </div>
+
+            <div class="confirm-actions">
+              <button type="button" id="btnConfirmYes" class="action-btn yes-btn">
+                Yes, save
+              </button>
+              <button type="button" id="btnConfirmNo" class="action-btn no-btn">
+                No
+              </button>
+            </div>
+          </div>
+
+          <!-- Try Again / Clarification buttons -->
+          <div id="retryActions" class="retry-actions hidden">
+            <button type="button" id="tryAgainBtn" class="action-btn try-again-btn">Try again</button>
+          </div>
+
+          <div id="choiceActions" class="choice-actions hidden"></div>
+
+          <div id="remindAction" class="remind-action hidden">
+            <a id="waLink" class="action-btn wa-btn" href="#" target="_blank" rel="noopener noreferrer">
+              Send WhatsApp Reminder
+            </a>
+          </div>
+        </div>
+
+        <!-- Typing Fallback -->
+        <form id="typeForm" class="type-fallback" autocomplete="off">
+          <input
+            type="text"
+            id="typeInput"
+            class="type-input"
+            placeholder="Or type here (e.g. Ramesh paid 100)..."
+            aria-label="Type a ledger command"
+          />
+          <button type="submit" class="send-btn">Go</button>
+        </form>
+
+        <!-- Example Phrases -->
+        <div id="exampleChips" class="quick-bar" aria-label="Example phrases"></div>
+      </section>
+
+      <!-- Summary Tiles -->
+      <section class="stats-grid" aria-label="Today's summary">
+        <div class="stat-card stat-credit">
+          <span class="stat-label">Credit given today</span>
+          <strong class="stat-value" id="todayCreditTotal">₹0</strong>
+        </div>
+        <div class="stat-card stat-pending">
+          <span class="stat-label">Total to collect</span>
+          <strong class="stat-value" id="totalPending">₹0</strong>
+        </div>
+        <div class="stat-card stat-received">
+          <span class="stat-label">Received today</span>
+          <strong class="stat-value" id="todayReceivedTotal">₹0</strong>
+        </div>
+      </section>
+
+      <!-- Customer Ledger List -->
+      <section class="ledger-section" aria-label="Customer balances">
+        <div class="section-header">
+          <h2>Customers</h2>
+          <div class="filter-pills">
+            <button type="button" id="filterAll" class="filter-btn active">All</button>
+            <button type="button" id="filterPending" class="filter-btn">Pending Only</button>
+          </div>
+        </div>
+
+        <div id="searchWrap" class="search-wrap hidden">
+          <input
+            type="search"
+            id="customerSearchInput"
+            class="search-input"
+            placeholder="Search customer name..."
+            aria-label="Search customer"
+          />
+        </div>
+
+        <ul id="customerList" class="customer-list"></ul>
+      </section>
+
+      <!-- Last Entries List -->
+      <section class="entries-section" aria-label="Last entries">
+        <div class="section-header">
+          <h2>Last entries</h2>
+        </div>
+        <ul id="lastEntriesList" class="entries-list"></ul>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="help-text">
+        Voice mic requires <strong>localhost</strong> or <strong>HTTPS</strong>.
+      </p>
+      <div class="footer-controls">
+        <button type="button" id="resetDemoBtn" class="reset-btn">Reset demo data</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Undo Toast (8 seconds) -->
+  <div id="undoToast" class="undo-toast hidden" role="status" aria-live="polite">
+    <span id="undoToastMsg">Saved entry</span>
+    <button type="button" id="undoToastBtn" class="undo-toast-btn">Undo</button>
+  </div>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

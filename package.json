@@ -1,0 +1,16 @@
+{
+  "name": "bol-khata",
+  "version": "1.0.0",
+  "description": "Voice-first credit ledger (udhaar khata) for small shop owners in India",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/parser.test.js && node test/voice.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
