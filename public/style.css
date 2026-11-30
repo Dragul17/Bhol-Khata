@@ -1,33 +1,33 @@
-/* Bol Khata — High-contrast dark theme with mixed accents (CSS variables only) */
+/* Bol Khata — High-contrast warm light theme (CSS variables only) */
 
 :root {
-  --bg: #0F1115;
-  --surface: #1A1D26;
-  --surface-2: #232734;
-  --border: #2E3345;
-  --text: #F2F4F8;
-  --text-muted: #A9B0C2;
-  --accent: #FF8A3D;
-  --accent-2: #2DD4BF;
-  --pending: #FF6B6B;
-  --received: #4ADE80;
-  --warning: #FBBF24;
-  --info: #60A5FA;
+  --bg: #FFFBF2;
+  --surface: #FFFFFF;
+  --surface-2: #F7EFE2;
+  --border: #E2D4BE;
+  --text: #1C1917;
+  --text-muted: #57534E;
+  --accent: #C2410C;
+  --accent-2: #0F766E;
+  --pending: #B91C1C;
+  --received: #15803D;
+  --warning: #B45309;
+  --info: #1D4ED8;
 
   /* Derived contrast & soft-surface tokens */
-  --on-solid: #0F1115;
-  --mic-grad-end: #D9481E;
-  --header-grad-start: #141928;
-  --header-grad-end: #221A36;
-  --accent-bg: rgba(255, 138, 61, 0.14);
-  --accent-2-bg: rgba(45, 212, 191, 0.14);
-  --pending-bg: rgba(255, 107, 107, 0.14);
-  --received-bg: rgba(74, 222, 128, 0.14);
-  --warning-bg: rgba(251, 191, 36, 0.14);
-  --info-bg: rgba(96, 165, 250, 0.14);
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-  --mic-shadow: 0 12px 28px rgba(255, 138, 61, 0.28);
-  --mic-listen-shadow: 0 12px 32px rgba(96, 165, 250, 0.36);
+  --on-solid: #FFFFFF;
+  --mic-grad-end: #9A3412;
+  --header-grad-start: #FFF3E0;
+  --header-grad-end: #FDE8D7;
+  --accent-bg: rgba(194, 65, 12, 0.12);
+  --accent-2-bg: rgba(15, 118, 110, 0.12);
+  --pending-bg: #FEE2E2;
+  --received-bg: #DCFCE7;
+  --warning-bg: #FEF3C7;
+  --info-bg: #DBEAFE;
+  --shadow: 0 4px 16px rgba(28, 25, 23, 0.08);
+  --mic-shadow: 0 10px 26px rgba(194, 65, 12, 0.28);
+  --mic-listen-shadow: 0 10px 30px rgba(29, 78, 216, 0.28);
   --radius: 18px;
 }
 
@@ -55,7 +55,7 @@ body {
   padding: 14px 16px 76px;
 }
 
-/* Header (subtle dark navy-to-purple gradient) */
+/* Header (subtle warm light gradient) */
 .topbar {
   display: flex;
   align-items: center;
